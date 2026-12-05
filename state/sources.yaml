@@ -3,6 +3,9 @@
 # `id` and `url` match `source_id` and `source_uri` in the delta files in staging/.
 #
 # id:             S1, S2, S3, ... unique, never reused
+# title, type:    short title and kind of source (repo, doc, article, discussion, note, paper, talk)
+# author:         optional, id of a person entity in state/people/
+# publisher:      optional, id of an organization entity in state/organizations/
 # url:            remote link or local path (e.g. raw/meeting.txt)
 # authority_tier: low | medium | high. Asked from the user on every ingest
 # last_updated:   when the source was last updated, as date and time (ISO 8601,
@@ -21,52 +24,87 @@
 
 sources:
   - id: S1
+    title: "AI SDLC Fabric: Approaches and How the Top Three Fit Together (Cowork discussion)"
+    type: discussion
     url: "/Users/<user>/Library/Application Support/Claude/local-agent-mode-sessions/d4e7b578-5169-4196-a716-3fabf27f94d0/6f750823-0dff-420c-9171-2bdc3c8be9ff/08ba83a7/outputs/ai-sdlc-fabric-research.md"
     authority_tier: low
     last_updated: "2026-12-05T13:25:28+02:00"
     tracked: false
   - id: S2
+    title: "awslabs/aidlc-workflows repository"
+    type: repo
+    publisher: ORG-1
     url: "https://github.com/awslabs/aidlc-workflows"
     authority_tier: high
     last_updated: null
     tracked: true
   - id: S3
+    title: "AI-DLC user guide: introduction"
+    type: doc
+    publisher: ORG-1
     url: "https://raw.githubusercontent.com/awslabs/aidlc-workflows/main/docs/guide/00-introduction.md"
     authority_tier: high
     last_updated: null
     tracked: true
   - id: S4
+    title: "AI-DLC workflow profiles guide"
+    type: doc
+    publisher: ORG-1
     url: "https://raw.githubusercontent.com/awslabs/aidlc-workflows/main/docs/guide/workflow-profiles.md"
     authority_tier: high
     last_updated: null
     tracked: true
   - id: S5
+    title: "AWS blog: open-sourcing adaptive workflows for AI-DLC"
+    type: article
+    publisher: ORG-1
     url: "https://aws.amazon.com/blogs/devops/open-sourcing-adaptive-workflows-for-ai-driven-development-life-cycle-ai-dlc"
     authority_tier: medium
     last_updated: null
     tracked: true
   - id: S6
+    title: "github/spec-kit README"
+    type: repo
+    publisher: ORG-3
     url: "https://raw.githubusercontent.com/github/spec-kit/main/README.md"
     authority_tier: high
     last_updated: null
     tracked: true
   - id: S7
+    title: "Microsoft blog: Extending GitHub Spec Kit"
+    type: article
+    author: PER-5
     url: "https://developer.microsoft.com/blog/from-spec-first-to-enterprise-ready-extending-github-spec-kit/"
     authority_tier: medium
     last_updated: "2026-10-07"
     tracked: true
   - id: S8
+    title: "BMAD-METHOD README"
+    type: repo
+    publisher: ORG-2
     url: "https://raw.githubusercontent.com/bmad-code-org/BMAD-METHOD/HEAD/README.md"
     authority_tier: high
     last_updated: null
     tracked: true
   - id: S9
+    title: "How BMad Works"
+    type: doc
     url: "https://docs.bmad-method.org/start/how-bmad-works/"
     authority_tier: high
     last_updated: null
     tracked: true
   - id: S10
+    title: "Anthropic: The AI-native SDLC playbook"
+    type: article
+    author: PER-6
     url: "https://claude.com/resources/articles/the-ai-native-sdlc-playbook"
     authority_tier: medium
     last_updated: "2026-08-21"
     tracked: true
+  - id: S11
+    title: "Architect decision: one file per entity with typed frontmatter"
+    type: note
+    url: "raw/raw-20261205-135554.txt"
+    authority_tier: high
+    last_updated: "2026-12-05T13:55:55+02:00"
+    tracked: false

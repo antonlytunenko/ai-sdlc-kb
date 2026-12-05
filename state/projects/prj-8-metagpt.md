@@ -1,6 +1,16 @@
-# ChatDev
+---
+id: PRJ-8
+type: project
+name: MetaGPT
+kind: framework
+research_status: not-researched
+owner: []
+authors: []
+implements: []
+sources: [S1, S11]
+---
 
-Project entry. Status: not researched. Cross-linked to `state/patterns/patterns.md` and `state/authors/authors.md`.
+# PRJ-8. MetaGPT
 
 ## Status
 

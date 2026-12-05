@@ -1,0 +1,4 @@
+I want to add following to your list: use separate file for every entity (pattern, project, etc.) with frontmatter metadata relevant to entity type.
+
+1. grouped layout
+2. per file.

@@ -1,6 +1,16 @@
-# Kiro
+---
+id: PRJ-7
+type: project
+name: Kiro
+kind: framework
+research_status: not-researched
+owner: []
+authors: []
+implements: []
+sources: [S1, S2, S11]
+---
 
-Project entry. Status: not researched. Cross-linked to `state/patterns/patterns.md` and `state/authors/authors.md`.
+# PRJ-7. Kiro
 
 ## Status
 
