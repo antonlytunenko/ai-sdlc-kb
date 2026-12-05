@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knowledge Graph</title>
+<style>
+:root{--bg:#0e1116;--panel:#161b22;--line:#2a313c;--fg:#e6edf3;--mut:#8b949e}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:13px/1.45 system-ui,sans-serif;overflow:hidden}
+#g{position:absolute;inset:0}
+.panel{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+#left{top:12px;left:12px;width:250px;max-height:calc(100% - 24px);overflow:auto}
+#right{top:12px;right:12px;width:340px;max-height:calc(100% - 24px);overflow:auto;display:none}
+h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+input[type=search]{width:100%;padding:6px 8px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;margin-bottom:10px}
+label.row{display:flex;align-items:center;gap:6px;padding:2px 0;cursor:pointer}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.cnt{margin-left:auto;color:var(--mut)}
+.sec{margin-top:12px}
+.kv{margin:6px 0}.kv b{display:block;color:var(--mut);font-weight:500;font-size:11px}
+.nb{display:inline-block;margin:2px 4px 2px 0;padding:1px 7px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:12px}
+.nb:hover{border-color:var(--fg)}
+button{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer}
+#hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:var(--mut);font-size:12px}
+#err{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:none;text-align:center}
+</style></head><body>
+<div id="g"></div>
+<div id="err">Could not load force-graph from unpkg.com. Check your internet connection.</div>
+<div class="panel" id="left">
+  <input type="search" id="q" placeholder="Search id or text…">
+  <h3>Node types</h3><div id="types"></div>
+  <div class="sec"><h3>Edge kinds</h3><div id="kinds"></div></div>
+  <div class="sec"><h3>Options</h3>
+    <label class="row"><input type="checkbox" id="iso"> Hide isolated nodes</label>
+    <label class="row"><input type="checkbox" id="flow" checked> Animate edge direction</label>
+    <div style="margin-top:6px"><button id="reset">Reset view</button></div></div>
+  <div class="sec" id="stats" style="color:var(--mut)"></div>
+</div>
+<div class="panel" id="right"></div>
+<div id="empty" style="position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);color:var(--mut);display:none">No entities found in state/. Ingest some signals first.</div>
+<div id="hint">drag = pan · scroll = zoom · click node = focus · click empty = clear</div>
+<script src="https://unpkg.com/force-graph@1.43.5/dist/force-graph.min.js" onerror="document.getElementById('err').style.display='block'"></script>
+<script>
+const DATA = /*__DATA__*/null;
+const col = t => (DATA.types[t]||{}).color || '#c9d1d9';
+const tname = t => (DATA.types[t]||{}).name || t;
+const KIND_COLORS = DATA.kindColors;
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const byId = Object.fromEntries(DATA.nodes.map(n=>[n.id,n]));
+const hiddenTypes = new Set(), hiddenKinds = new Set(DATA.hiddenKinds); // noisy edge kinds start hidden
+let selected = null, hover = null, query = '';
+
+const nbrs = {}; DATA.nodes.forEach(n=>nbrs[n.id]=new Set());
+DATA.links.forEach(l=>{nbrs[l.source].add(l.target);nbrs[l.target].add(l.source);});
+const idOf = x => typeof x==='object'?x.id:x;
+
+// legend
+const tcount = {}; DATA.nodes.forEach(n=>tcount[n.type]=(tcount[n.type]||0)+1);
+document.getElementById('types').innerHTML = Object.keys(tcount).map(t=>
+  `<label class="row"><input type="checkbox" data-t="${t}" checked><span class="dot" style="background:${col(t)}"></span>${esc(tname(t))}<span class="cnt">${tcount[t]}</span></label>`).join('');
+const kcount = {}; DATA.links.forEach(l=>kcount[l.kind]=(kcount[l.kind]||0)+1);
+document.getElementById('kinds').innerHTML = Object.keys(kcount).sort().map(k=>
+  `<label class="row"><input type="checkbox" data-k="${k}" ${hiddenKinds.has(k)?'':'checked'}><span class="dot" style="background:${(KIND_COLORS[k]||'#8b949e').slice(0,7)}"></span>${esc(k)}<span class="cnt">${kcount[k]}</span></label>`).join('');
+
+function visibleNode(n){
+  if(hiddenTypes.has(n.type)) return false;
+  if(document.getElementById('iso').checked && !DATA.links.some(l=>!hiddenKinds.has(l.kind)&&(idOf(l.source)===n.id||idOf(l.target)===n.id)
+     && !hiddenTypes.has(byId[idOf(l.source)].type) && !hiddenTypes.has(byId[idOf(l.target)].type))) return false;
+  return true;
+}
+function visibleLink(l){
+  return !hiddenKinds.has(l.kind) && visibleNode(byId[idOf(l.source)]) && visibleNode(byId[idOf(l.target)]);
+}
+const matches = n => query && (n.id.toLowerCase().includes(query)||n.label.toLowerCase().includes(query)||JSON.stringify(n.detail).toLowerCase().includes(query));
+const focusSet = () => { const f = selected||hover; if(!f) return null; const s=new Set(nbrs[f]); s.add(f); return s; };
+
+const Graph = ForceGraph()(document.getElementById('g'))
+  .backgroundColor('#0e1116')
+  .graphData({nodes:DATA.nodes.map(n=>({...n})), links:DATA.links.map(l=>({...l}))})
+  .nodeId('id')
+  .nodeVal(n=>1+Math.sqrt(n.degree||0)*0.6)
+  .nodeRelSize(4.5)
+  .nodeLabel(n=>`<div style="background:#161b22;border:1px solid #2a313c;padding:4px 8px;border-radius:6px;max-width:320px"><b style="color:${col(n.type)}">${esc(n.short)}</b> · ${esc(tname(n.type))}<br>${esc(n.label)}</div>`)
+  .nodeColor(n=>{
+    const fs=focusSet();
+    if(query) return matches(n)?'#ffffff':'#30363d';
+    if(fs && !fs.has(n.id)) return '#30363d';
+    return col(n.type);
+  })
+  .nodeCanvasObjectMode(()=>'after')
+  .nodeCanvasObject((n,ctx,k)=>{
+    const f=selected||hover, fs=focusSet();
+    const show = (fs&&fs.has(n.id)) || (query&&matches(n)) || k>2.2 || (k>1.1&&n.degree>8);
+    if(!show) return;
+    ctx.font=`${Math.max(10/k,2.5)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillStyle='#e6edf3'; const r=Math.sqrt(1+Math.sqrt(n.degree||0)*0.6)*4.5;
+    ctx.fillText(n.short,n.x,n.y+r+1);
+  })
+  .nodeVisibility(visibleNode)
+  .linkVisibility(visibleLink)
+  .linkColor(l=>{
+    const f=selected||hover;
+    if(f) return (idOf(l.source)===f||idOf(l.target)===f)?'#ffffff':'#ffffff10';
+    return KIND_COLORS[l.kind]||'#8b949e55';
+  })
+  .linkWidth(l=>{const f=selected||hover; return f&&(idOf(l.source)===f||idOf(l.target)===f)?1.5:0.4;})
+  .linkDirectionalParticles(l=>document.getElementById('flow').checked?1:0)
+  .linkDirectionalParticleWidth(1.4)
+  .linkDirectionalArrowLength(3).linkDirectionalArrowRelPos(1)
+  .onNodeHover(n=>{hover=n?n.id:null; refresh(); document.body.style.cursor=n?'pointer':'';})
+  .onNodeClick(n=>select(n.id))
+  .onBackgroundClick(()=>select(null));
+const fit=()=>Graph.width(window.innerWidth).height(window.innerHeight);
+fit(); window.addEventListener('resize',fit);
+Graph.d3Force('charge').strength(-60);
+Graph.d3Force('link').distance(l=>l.kind==='sourced-by'?50:30);
+
+function fitView(ms){
+  const main=n=>visibleNode(n)&&n.degree>=3;
+  Graph.zoomToFit(ms,50,main);
+  setTimeout(()=>{ const c=Graph.centerAt(), k=Graph.zoom(); Graph.centerAt(c.x-130/k,c.y,300); },ms+50);
+}
+function refresh(){ Graph.nodeColor(Graph.nodeColor()).linkColor(Graph.linkColor()).linkWidth(Graph.linkWidth()); }
+function relayout(){ Graph.nodeVisibility(visibleNode).linkVisibility(visibleLink); refresh(); stats(); }
+function stats(){
+  const vn=DATA.nodes.filter(visibleNode).length, vl=DATA.links.filter(l=>visibleLink(l)).length;
+  document.getElementById('stats').textContent=`${vn} nodes · ${vl} links shown`;
+}
+function focusOn(id){
+  const n=Graph.graphData().nodes.find(x=>x.id===id); if(!n||n.x===undefined) return;
+  Graph.centerAt(n.x,n.y,700); Graph.zoom(Math.max(Graph.zoom(),3),700);
+}
+function select(id){
+  selected=id; refresh();
+  const p=document.getElementById('right');
+  if(!id){p.style.display='none';return;}
+  const n=byId[id]; p.style.display='block';
+  const ins=[],outs=[];
+  DATA.links.forEach(l=>{const s=idOf(l.source),t=idOf(l.target);
+    if(s===id) outs.push([t,l.kind]); else if(t===id) ins.push([s,l.kind]);});
+  const chips=a=>a.length?a.map(([x,k])=>`<span class="nb" data-id="${x}" title="${esc(byId[x].label)}" style="border-color:${col(byId[x].type)}88">${esc(byId[x].short)} <span style="color:var(--mut)">${esc(k)}</span></span>`).join(''):'<span style="color:var(--mut)">none</span>';
+  const kv=Object.entries(n.detail).filter(([k,v])=>v!==''&&v!=null).map(([k,v])=>`<div class="kv"><b>${esc(k)}</b>${esc(v)}</div>`).join('');
+  p.innerHTML=`<h3 style="color:${col(n.type)}">${esc(tname(n.type))} · ${esc(n.group)}</h3>
+    <div style="font-size:16px;font-weight:600">${esc(n.short)}</div><div style="margin:2px 0 8px">${n.short===n.label?'':esc(n.label)}</div>
+    <div class="sec"><h3>Links out (${outs.length})</h3>${chips(outs)}</div>
+    <div class="sec"><h3>Linked from (${ins.length})</h3>${chips(ins)}</div>
+    <div class="sec"><h3>Details</h3>${kv}</div>`;
+  p.querySelectorAll('.nb').forEach(e=>e.onclick=()=>{select(e.dataset.id);focusOn(e.dataset.id);});
+  focusOn(id);
+}
+document.getElementById('types').onchange=e=>{const t=e.target.dataset.t; e.target.checked?hiddenTypes.delete(t):hiddenTypes.add(t); relayout();};
+document.getElementById('kinds').onchange=e=>{const k=e.target.dataset.k; e.target.checked?hiddenKinds.delete(k):hiddenKinds.add(k); relayout();};
+document.getElementById('iso').onchange=relayout;
+document.getElementById('flow').onchange=()=>Graph.linkDirectionalParticles(Graph.linkDirectionalParticles());
+document.getElementById('reset').onclick=()=>{select(null);fitView(700);};
+document.getElementById('q').oninput=e=>{query=e.target.value.trim().toLowerCase();refresh();
+  if(query){const m=DATA.nodes.find(matches); if(m) focusOn(m.id);}};
+if(!DATA.nodes.length) document.getElementById('empty').style.display='block';
+stats();
+let fitted=false; Graph.onEngineStop(()=>{ if(!fitted){fitted=true;fitView(600);} });
+setTimeout(()=>{ if(!fitted){fitted=true;fitView(600);} },6000);
+</script></body></html>
