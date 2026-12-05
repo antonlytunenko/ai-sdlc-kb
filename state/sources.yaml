@@ -108,3 +108,17 @@ sources:
     authority_tier: high
     last_updated: "2026-12-05T13:55:55+02:00"
     tracked: false
+  - id: S12
+    title: "Fission-AI/OpenSpec repository"
+    type: repo
+    url: "https://github.com/Fission-AI/OpenSpec"
+    authority_tier: high
+    last_updated: null
+    tracked: true
+  - id: S13
+    title: "Thoughtworks Technology Radar: OpenSpec"
+    type: article
+    url: "https://www.thoughtworks.com/en-gb/radar/tools/openspec"
+    authority_tier: medium
+    last_updated: null
+    tracked: true

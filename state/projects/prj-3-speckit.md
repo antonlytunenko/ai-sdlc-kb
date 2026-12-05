@@ -9,7 +9,7 @@ license: MIT
 owner: [ORG-3]
 authors: []
 implements: [PAT-2, PAT-3, PAT-4]
-sources: [S6, S7, S11]
+sources: [S6, S7, S11, S13]
 ---
 
 # PRJ-3. Spec Kit
@@ -20,3 +20,4 @@ sources: [S6, S7, S11]
 - Extensibility: integrations, extensions, hooks, presets, project-local overrides, workflows, bundles, catalogs (including private and self-hosted). [S6]
 - Microsoft's blog (Oct 2026) describes the enterprise customization layers and a two-tier catalog model. [S7]
 - The README does not list supported agents or named maintainers. [S6]
+- Thoughtworks describes Spec Kit as thorough but heavyweight, in contrast to OpenSpec (PRJ-9). [S13]
