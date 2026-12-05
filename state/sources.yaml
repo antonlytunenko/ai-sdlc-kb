@@ -1,0 +1,72 @@
+# Registry of all sources ingested into this workspace.
+# Maintained by ingest-signal: one record per source, updated on every ingest.
+# `id` and `url` match `source_id` and `source_uri` in the delta files in staging/.
+#
+# id:             S1, S2, S3, ... unique, never reused
+# url:            remote link or local path (e.g. raw/meeting.txt)
+# authority_tier: low | medium | high. Asked from the user on every ingest
+# last_updated:   when the source was last updated, as date and time (ISO 8601,
+#                 local UTC offset), from source metadata (e.g. Drive modified time,
+#                 file mtime, email date). Date only if that is all the source gives.
+#                 null if unavailable
+# tracked:        true | false. Asked from the user once, when the source is first
+#                 registered. Only tracked sources are checked by sync-references
+#
+# Example:
+#   - id: S1
+#     url: "https://docs.google.com/presentation/d/.../edit"
+#     authority_tier: high
+#     last_updated: "2026-09-29T14:27:35+01:00"
+#     tracked: true
+
+sources:
+  - id: S1
+    url: "/Users/<user>/Library/Application Support/Claude/local-agent-mode-sessions/d4e7b578-5169-4196-a716-3fabf27f94d0/6f750823-0dff-420c-9171-2bdc3c8be9ff/08ba83a7/outputs/ai-sdlc-fabric-research.md"
+    authority_tier: low
+    last_updated: "2026-12-05T13:25:28+02:00"
+    tracked: false
+  - id: S2
+    url: "https://github.com/awslabs/aidlc-workflows"
+    authority_tier: high
+    last_updated: null
+    tracked: true
+  - id: S3
+    url: "https://raw.githubusercontent.com/awslabs/aidlc-workflows/main/docs/guide/00-introduction.md"
+    authority_tier: high
+    last_updated: null
+    tracked: true
+  - id: S4
+    url: "https://raw.githubusercontent.com/awslabs/aidlc-workflows/main/docs/guide/workflow-profiles.md"
+    authority_tier: high
+    last_updated: null
+    tracked: true
+  - id: S5
+    url: "https://aws.amazon.com/blogs/devops/open-sourcing-adaptive-workflows-for-ai-driven-development-life-cycle-ai-dlc"
+    authority_tier: medium
+    last_updated: null
+    tracked: true
+  - id: S6
+    url: "https://raw.githubusercontent.com/github/spec-kit/main/README.md"
+    authority_tier: high
+    last_updated: null
+    tracked: true
+  - id: S7
+    url: "https://developer.microsoft.com/blog/from-spec-first-to-enterprise-ready-extending-github-spec-kit/"
+    authority_tier: medium
+    last_updated: "2026-10-07"
+    tracked: true
+  - id: S8
+    url: "https://raw.githubusercontent.com/bmad-code-org/BMAD-METHOD/HEAD/README.md"
+    authority_tier: high
+    last_updated: null
+    tracked: true
+  - id: S9
+    url: "https://docs.bmad-method.org/start/how-bmad-works/"
+    authority_tier: high
+    last_updated: null
+    tracked: true
+  - id: S10
+    url: "https://claude.com/resources/articles/the-ai-native-sdlc-playbook"
+    authority_tier: medium
+    last_updated: "2026-08-21"
+    tracked: true
