@@ -129,3 +129,10 @@ sources:
     authority_tier: high
     last_updated: "2026-12-05T11:28:03+02:00"
     tracked: true
+  - id: S15
+    title: "Spec Kit research notes (web research, 2026-12-05)"
+    type: note
+    url: "raw/raw-20261205-spec-kit-research.md"
+    authority_tier: medium
+    last_updated: "2026-12-05T14:33:00+02:00"
+    tracked: false
