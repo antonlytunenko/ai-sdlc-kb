@@ -122,3 +122,10 @@ sources:
     authority_tier: medium
     last_updated: null
     tracked: true
+  - id: S14
+    title: "OpenHands/OpenHands repository"
+    type: repo
+    url: "https://github.com/OpenHands/OpenHands"
+    authority_tier: high
+    last_updated: "2026-12-05T11:28:03+02:00"
+    tracked: true
